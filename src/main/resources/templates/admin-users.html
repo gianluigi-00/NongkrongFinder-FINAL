@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manajemen Pengguna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-500 text-white p-2.5 rounded-xl shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-mug-hot text-xl"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-gray-900">Nongkrong<span class="text-amber-500">Finder</span></span>
+        </div>
+        <div class="hidden md:flex items-center gap-8 font-medium text-gray-600">
+            <a href="/dashboard" class="hover:text-amber-500 transition-colors">Dashboard</a>
+            <a href="/tempat" class="hover:text-amber-500 transition-colors">Tempat</a>
+            <a href="/favorit" class="hover:text-amber-500 transition-colors">Favorit</a>
+            <a href="/event" class="hover:text-amber-500 transition-colors">Event</a>
+            <a href="/admin/users" class="text-amber-500 transition-colors">Admin Users</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/logout" class="bg-gray-900 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-gray-800 transition-all text-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-6 py-10 space-y-8">
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Admin Panel</h1>
+                <p class="text-sm text-gray-500">Manajemen akun pengguna dan admin di aplikasi.</p>
+            </div>
+            <a href="/admin/users/tambah" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-amber-500/20 text-sm">Tambah Pengguna</a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500 tracking-wider">
+                    <tr>
+                        <th class="px-6 py-3">ID</th>
+                        <th class="px-6 py-3">Nama</th>
+                        <th class="px-6 py-3">Email</th>
+                        <th class="px-6 py-3">Role</th>
+                        <th class="px-6 py-3">Dibuat</th>
+                        <th class="px-6 py-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <tr th:each="user : ${userList}">
+                        <td class="px-6 py-4 font-semibold text-gray-900" th:text="${user.id_user}"></td>
+                        <td class="px-6 py-4" th:text="${user.nama}"></td>
+                        <td class="px-6 py-4" th:text="${user.email}"></td>
+                        <td class="px-6 py-4 uppercase font-medium" th:text="${user.role}"></td>
+                        <td class="px-6 py-4 text-gray-500" th:text="${user.created_at}"></td>
+                        <td class="px-6 py-4 text-center space-x-2">
+                            <a th:href="@{'/admin/users/edit/' + ${user.id_user}}" class="inline-flex items-center gap-2 px-3 py-2 bg-blue-50 text-blue-700 rounded-xl text-xs font-semibold hover:bg-blue-100 transition-all">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </a>
+                            <a th:if="${currentUser != null && currentUser.id_user != user.id_user}" th:href="@{'/admin/users/hapus/' + ${user.id_user}}" class="inline-flex items-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-semibold hover:bg-red-100 transition-all" onclick="return confirm('Hapus pengguna ini?')">
+                                <i class="fa-solid fa-trash"></i> Hapus
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${userList.isEmpty()}">
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada pengguna yang dapat ditampilkan.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

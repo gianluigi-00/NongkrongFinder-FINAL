@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - NongkrongFinder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-500 text-white p-2.5 rounded-xl shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-mug-hot text-xl"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-gray-900">Nongkrong<span class="text-amber-500">Finder</span></span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/dashboard" class="bg-gray-900 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-gray-800 transition-all text-sm">Kembali</a>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-xl mx-auto px-4 py-16">
+    <div class="bg-white border border-gray-100 shadow-xl rounded-3xl p-8 text-center">
+        <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-ban text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-gray-900 mb-2">Access Denied</h1>
+        <p class="text-sm text-gray-600 mb-6">Kamu tidak memiliki izin untuk mengakses halaman/aksi ini.</p>
+        <a href="/events" class="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-xl font-bold transition-all text-sm shadow-lg shadow-amber-500/20">
+            <i class="fa-solid fa-calendar"></i> Lihat Event
+        </a>
+    </div>
+</main>
+
+</body>
+</html>
+

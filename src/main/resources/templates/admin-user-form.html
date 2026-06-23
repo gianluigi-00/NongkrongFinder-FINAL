@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Form Pengguna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-500 text-white p-2.5 rounded-xl shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-mug-hot text-xl"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-gray-900">Nongkrong<span class="text-amber-500">Finder</span></span>
+        </div>
+        <div class="hidden md:flex items-center gap-8 font-medium text-gray-600">
+            <a href="/dashboard" class="hover:text-amber-500 transition-colors">Dashboard</a>
+            <a href="/tempat" class="hover:text-amber-500 transition-colors">Tempat</a>
+            <a href="/favorit" class="hover:text-amber-500 transition-colors">Favorit</a>
+            <a href="/event" class="hover:text-amber-500 transition-colors">Event</a>
+            <a href="/admin/users" class="text-amber-500 transition-colors">Admin Users</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/logout" class="bg-gray-900 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-gray-800 transition-all text-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-3xl mx-auto px-6 py-10">
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+        <div class="space-y-3 mb-6">
+            <h1 class="text-2xl font-bold text-gray-900" th:text="${user.id_user != null} ? 'Edit Pengguna' : 'Tambah Pengguna'"></h1>
+            <p class="text-sm text-gray-500">Kelola akun pengguna dan peran akses di aplikasi.</p>
+        </div>
+
+        <form th:action="${user.id_user != null} ? '/admin/users/update' : '/admin/users/simpan'" method="post" class="space-y-5">
+            <input type="hidden" name="id_user" th:value="${user.id_user}" />
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">Nama</label>
+                <input type="text" name="nama" th:value="${user.nama}" required class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">Email</label>
+                <input type="email" name="email" th:value="${user.email}" required class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">Password</label>
+                <input type="password" name="password"
+                       th:value="${user.id_user == null} ? ${user.password} : ''"
+                       th:required="${user.id_user == null}"
+                       th:placeholder="${user.id_user != null} ? 'Kosongkan jika tidak ingin mengubah password' : 'Masukkan password'"
+                       class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:outline-none focus:border-amber-400 text-sm" />
+                <p class="text-xs text-gray-400 mt-1" th:text="${user.id_user != null} ? 'Kosongkan jika tidak ingin mengubah password.' : 'Gunakan password yang kuat.'">Gunakan password yang kuat. Jika kosong saat edit, password lama akan tetap tersimpan.</p>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">Role</label>
+                <select name="role" th:value="${user.role}" required class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:outline-none focus:border-amber-400 text-sm">
+                    <option value="USER" th:selected="${user.role == 'USER'}">USER</option>
+                    <option value="ADMIN" th:selected="${user.role == 'ADMIN'}">ADMIN</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-500">Foto Profil</label>
+                <input type="text" name="foto_profil" th:value="${user.foto_profil}" placeholder="URL foto profil (opsional)" class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                <a href="/admin/users" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-100 transition-all text-sm">Batal</a>
+                <button type="submit" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-all text-sm">Simpan Pengguna</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

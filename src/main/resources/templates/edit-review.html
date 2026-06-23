@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Review - NongkrongFinder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-900 py-10">
+    <div class="max-w-3xl mx-auto px-4">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <h1 class="text-xl font-bold">Edit Review</h1>
+            <form th:action="@{'/review/update/' + ${review.id_review}}" method="post" class="space-y-4 mt-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-gray-500">Rating (1-5)</label>
+                    <input type="number" name="rating" min="1" max="5" th:value="${review.rating}" required class="w-full rounded-xl p-3 border border-gray-100" />
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-gray-500">Komentar</label>
+                    <textarea name="komentar" rows="4" required class="w-full rounded-xl p-3 border border-gray-100" th:text="${review.komentar}"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <a th:href="@{'/review/' + ${review.tempat.id_tempat}}" class="px-4 py-2 rounded-xl border border-gray-200">Batal</a>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-white">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
