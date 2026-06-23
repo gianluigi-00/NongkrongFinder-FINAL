@@ -53,7 +53,7 @@
                     </select>
                     <button type="submit" class="px-3 py-2 bg-amber-500 text-white rounded-xl text-sm">Cari</button>
                 </form>
-                <a th:if="${isUser}" href="/tempat/tambah" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-amber-500/20 text-sm flex items-center gap-2 shrink-0">
+                <a th:if="${isAdmin}" href="/tempat/tambah" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-amber-500/20 text-sm flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-plus"></i> Tambah Tempat Baru
                 </a>
             </div>
@@ -62,7 +62,8 @@
         <!-- GRID LIST TEMPAT -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Loop Data Tempat -->
-            <div th:each="tempat : ${tempatList}" class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+            <div th:each="tempat : ${tempatList}"
+            class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
                 
                 <!-- Foto & Badge Kategori -->
                 <div class="relative aspect-[16/10] overflow-hidden bg-gray-100">
@@ -70,8 +71,13 @@
                     <span class="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-gray-900 px-3 py-1 rounded-lg text-xs font-bold shadow-sm" th:text="${tempat.kategori}">Cafe</span>
                     
                     <!-- Tombol Favorit -->
-                    <a th:if="${isLoggedIn}" th:href="@{'/favorit/tambah/' + ${tempat.id_tempat}}" class="absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-md text-gray-400 hover:text-red-500 rounded-full flex items-center justify-center shadow-sm transition-colors">
-                        <i class="fa-solid fa-heart text-sm"></i>
+                    <a th:if="${isLoggedIn}"
+                    th:href="@{'/favorit/tambah/' + ${tempat.id_tempat}}"
+                    th:class="${favoritIds.contains(tempat.id_tempat)}
+                    ? 'absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-md text-red-500 rounded-full flex items-center justify-center shadow-sm transition-colors'
+                    : 'absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-md text-gray-400 hover:text-red-500 rounded-full flex items-center justify-center shadow-sm transition-colors'">
+
+                    <i class="fa-solid fa-heart text-sm"></i>
                     </a>
                     <a th:if="${!isLoggedIn}" href="/login" class="absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-md text-gray-400 rounded-full flex items-center justify-center shadow-sm transition-colors">
                         <i class="fa-solid fa-heart text-sm"></i>
@@ -96,7 +102,7 @@
                         <a th:href="@{'/tempat/detail/' + ${tempat.id_tempat}}" class="bg-gray-50 hover:bg-amber-50 text-gray-700 hover:text-amber-600 py-2 rounded-lg text-xs font-semibold text-center transition-colors">
                             <i class="fa-solid fa-magnifying-glass mr-1"></i> Detail
                         </a>
-                        <a th:if="${isUser}" th:href="@{'/tempat/edit/' + ${tempat.id_tempat}}" class="bg-gray-50 hover:bg-blue-50 text-gray-700 hover:text-blue-600 py-2 rounded-lg text-xs font-semibold text-center transition-colors">
+                        <a th:if="${isAdmin}" th:href="@{'/tempat/edit/' + ${tempat.id_tempat}}" class="bg-gray-50 hover:bg-blue-50 text-gray-700 hover:text-blue-600 py-2 rounded-lg text-xs font-semibold text-center transition-colors">
                             <i class="fa-solid fa-pen mr-1"></i> Edit
                         </a>
                         <a th:href="@{'/review/' + ${tempat.id_tempat}}" class="bg-gray-50 hover:bg-yellow-50 text-gray-700 hover:text-yellow-600 py-2 rounded-lg text-xs font-semibold text-center transition-colors">
@@ -105,7 +111,7 @@
                     </div>
                     
                     <!-- Tombol Hapus (Dipisah agar rapi) -->
-                    <a th:if="${isUser}" th:href="@{'/tempat/hapus/' + ${tempat.id_tempat}}" onclick="return confirm('Apakah Anda yakin ingin menghapus tempat ini?')" class="w-full bg-red-50 hover:bg-red-500 text-red-600 hover:text-white py-2 rounded-lg text-xs font-semibold text-center transition-all block">
+                    <a th:if="${isAdmin}" th:href="@{'/tempat/hapus/' + ${tempat.id_tempat}}" onclick="return confirm('Apakah Anda yakin ingin menghapus tempat ini?')" class="w-full bg-red-50 hover:bg-red-500 text-red-600 hover:text-white py-2 rounded-lg text-xs font-semibold text-center transition-all block">
                         <i class="fa-solid fa-trash mr-1"></i> Hapus Tempat
                     </a>
                 </div>
@@ -115,10 +121,43 @@
 
     <!-- FOOTER -->
     <footer class="bg-white border-t border-gray-100 mt-20 py-8">
-        <div class="max-w-7xl mx-auto px-6 text-center text-sm text-gray-500">
-            &copy; 2026 NongkrongFinder. All rights reserved.
-        </div>
-    </footer>
+    <div class="max-w-7xl mx-auto px-6 text-center text-sm text-gray-500">
+        &copy; 2026 NongkrongFinder. All rights reserved.
+    </div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const savedScroll = sessionStorage.getItem("scrollPosition");
+
+    if (savedScroll !== null) {
+
+        window.scrollTo(
+            0,
+            parseInt(savedScroll)
+        );
+
+        sessionStorage.removeItem("scrollPosition");
+    }
+
+    document
+        .querySelectorAll('a[href^="/favorit/tambah/"]')
+        .forEach(btn => {
+
+            btn.addEventListener("click", function () {
+
+                sessionStorage.setItem(
+                    "scrollPosition",
+                    window.scrollY
+                );
+
+            });
+
+        });
+
+});
+</script>
 
 </body>
 </html>

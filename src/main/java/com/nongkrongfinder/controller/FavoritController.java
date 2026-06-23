@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class FavoritController {
@@ -33,20 +34,34 @@ public class FavoritController {
 
         User user = (User) session.getAttribute("user");
 
-        if(user == null) {
+        if (user == null) {
             return "redirect:/login";
         }
 
         Tempat tempat = tempatRepository.findById(id).orElse(null);
 
-        Favorit favorit = new Favorit();
+        if (tempat == null) {
+            return "redirect:/tempat";
+        }
 
-        favorit.setUser(user);
-        favorit.setTempat(tempat);
+        Optional<Favorit> existing =
+                favoritRepository.findByUserAndTempat(user, tempat);
 
-        favoritRepository.save(favorit);
+        if (existing.isPresent()) {
 
-        return "redirect:/favorit";
+            favoritRepository.delete(existing.get());
+
+        } else {
+
+            Favorit favorit = new Favorit();
+
+            favorit.setUser(user);
+            favorit.setTempat(tempat);
+
+            favoritRepository.save(favorit);
+        }
+
+        return "redirect:/tempat";
     }
 
     @GetMapping("/favorit")
@@ -57,7 +72,7 @@ public class FavoritController {
 
         User user = (User) session.getAttribute("user");
 
-        if(user == null) {
+        if (user == null) {
             return "redirect:/login";
         }
 
@@ -71,17 +86,23 @@ public class FavoritController {
 
     @GetMapping("/favorit/hapus/{id}")
     public String hapusFavorit(@PathVariable Long id, HttpSession session) {
+
         User user = SecurityUtil.currentUser(session);
+
         if (user == null) {
             return "redirect:/login";
         }
 
-        Favorit favorit = favoritRepository.findById(id).orElse(null);
+        Favorit favorit =
+                favoritRepository.findById(id).orElse(null);
+
         if (favorit == null) {
             return "redirect:/favorit";
         }
 
-        if (!user.equals(favorit.getUser()) && !SecurityUtil.isAdmin(session)) {
+        if (!user.equals(favorit.getUser())
+                && !SecurityUtil.isAdmin(session)) {
+
             return "redirect:/favorit";
         }
 

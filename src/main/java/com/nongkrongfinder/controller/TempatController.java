@@ -1,15 +1,20 @@
 package com.nongkrongfinder.controller;
 
+import com.nongkrongfinder.entity.Favorit;
 import com.nongkrongfinder.entity.Tempat;
-import com.nongkrongfinder.util.SecurityUtil;
+import com.nongkrongfinder.entity.User;
+import com.nongkrongfinder.repository.FavoritRepository;
 import com.nongkrongfinder.repository.TempatRepository;
+import com.nongkrongfinder.util.SecurityUtil;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Controller
 public class TempatController {
@@ -17,18 +22,21 @@ public class TempatController {
     @Autowired
     private TempatRepository tempatRepository;
 
-    @GetMapping("/tempat")
-    public String daftarTempat(Model model) {
+    @Autowired
+    private FavoritRepository favoritRepository;
 
-        return daftarTempat(model, null, null);
+    @GetMapping("/tempat")
+    public String daftarTempat(Model model, HttpSession session) {
+        return daftarTempat(model, null, null, session);
     }
 
     @GetMapping(value = "/tempat", params = {"q"})
     public String daftarTempat(Model model,
                                @RequestParam(required = false) String q,
-                               @RequestParam(required = false) String kategori) {
+                               @RequestParam(required = false) String kategori,
+                               HttpSession session) {
 
-        java.util.List<Tempat> tempatList;
+        List<Tempat> tempatList;
 
         boolean hasQ = q != null && !q.isBlank();
         boolean hasKategori = kategori != null && !kategori.isBlank();
@@ -43,6 +51,19 @@ public class TempatController {
             tempatList = tempatRepository.findAll();
         }
 
+        Set<Long> favoritIds = new HashSet<>();
+
+        User user = (User) session.getAttribute("user");
+
+        if (user != null) {
+            List<Favorit> favoritList = favoritRepository.findByUser(user);
+
+            for (Favorit favorit : favoritList) {
+                favoritIds.add(favorit.getTempat().getId_tempat());
+            }
+        }
+
+        model.addAttribute("favoritIds", favoritIds);
         model.addAttribute("tempatList", tempatList);
         model.addAttribute("q", q);
         model.addAttribute("selectedKategori", kategori);
@@ -53,8 +74,9 @@ public class TempatController {
 
     @GetMapping("/tempat/tambah")
     public String formTambahTempat(Model model, HttpSession session) {
-        if (!SecurityUtil.isLoggedIn(session) || SecurityUtil.isAdmin(session)) {
-            return "redirect:/tempat";
+
+        if (!SecurityUtil.isLoggedIn(session)) {
+            return "redirect:/login";
         }
 
         model.addAttribute("tempat", new Tempat());
@@ -64,8 +86,9 @@ public class TempatController {
 
     @PostMapping("/tempat/simpan")
     public String simpanTempat(@ModelAttribute Tempat tempat, HttpSession session) {
-        if (!SecurityUtil.isLoggedIn(session) || SecurityUtil.isAdmin(session)) {
-            return "redirect:/tempat";
+
+        if (!SecurityUtil.isLoggedIn(session)) {
+            return "redirect:/login";
         }
 
         tempatRepository.save(tempat);
@@ -85,8 +108,9 @@ public class TempatController {
 
     @GetMapping("/tempat/hapus/{id}")
     public String hapusTempat(@PathVariable Long id, HttpSession session) {
-        if (!SecurityUtil.isLoggedIn(session) || SecurityUtil.isAdmin(session)) {
-            return "redirect:/tempat";
+
+        if (!SecurityUtil.isLoggedIn(session)) {
+            return "redirect:/login";
         }
 
         tempatRepository.deleteById(id);
@@ -96,8 +120,9 @@ public class TempatController {
 
     @GetMapping("/tempat/edit/{id}")
     public String formEditTempat(@PathVariable Long id, Model model, HttpSession session) {
-        if (!SecurityUtil.isLoggedIn(session) || SecurityUtil.isAdmin(session)) {
-            return "redirect:/tempat";
+
+        if (!SecurityUtil.isLoggedIn(session)) {
+            return "redirect:/login";
         }
 
         Tempat tempat = tempatRepository.findById(id).orElse(null);
@@ -109,8 +134,9 @@ public class TempatController {
 
     @PostMapping("/tempat/update")
     public String updateTempat(@ModelAttribute Tempat tempat, HttpSession session) {
-        if (!SecurityUtil.isLoggedIn(session) || SecurityUtil.isAdmin(session)) {
-            return "redirect:/tempat";
+
+        if (!SecurityUtil.isLoggedIn(session)) {
+            return "redirect:/login";
         }
 
         tempatRepository.save(tempat);
